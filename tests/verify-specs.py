@@ -92,7 +92,19 @@ assert closing.get('class') == 'wrap specs-closing'
 assert one(closing, './div[@id="technical-documents"]') is closing[0]
 assert len(closing) == 1 and one(closing, './/a[@data-source-cta="specs-fit"]') is docs_cta
 assert not closing.xpath('.//*[@data-sf676-gallery]')
-# Apart from the scoped stylesheet and #specs, the complete document stays identical.
+# PRIVACY-01 replaces the footer placeholder and adds one separate policy link.
+# Check those exact additions before normalizing them for this older baseline.
+footer_policy = one(new, '//footer//a[@href="privacy-policy/"]')
+assert dict(footer_policy.attrib) == {'href': 'privacy-policy/'}
+assert footer_policy.text == 'Политика обработки персональных данных'
+footer_policy.tag = 'span'
+footer_policy.attrib.clear()
+footer_policy.text = 'Политика конфиденциальности'
+modal_policy = one(new, '//*[@id="request-form"]/a[@class="request-policy"]')
+assert dict(modal_policy.attrib) == {'class': 'request-policy', 'href': 'privacy-policy/', 'target': '_blank', 'rel': 'noopener', 'aria-label': 'Политика обработки персональных данных (откроется в новой вкладке)'}
+assert modal_policy.text == 'Политика обработки персональных данных'
+modal_policy.getparent().remove(modal_policy)
+# Apart from these checked links, the scoped stylesheet and #specs, the document stays identical.
 for tree in (old, new):
     for selector in ('//style', '//*[@id="specs"]'):
         node = one(tree, selector)

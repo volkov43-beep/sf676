@@ -1,4 +1,4 @@
-"""Stage only the public landing page and assets in a new output directory."""
+"""Stage the public landing page, privacy policy and assets in a new directory."""
 import os
 import shutil
 import sys
@@ -16,5 +16,7 @@ if html.count(slot) != 1:
 key = escape(os.environ.get("YANDEX_MAPS_API_KEY", "").strip(), quote=True)
 (out / "index.html").write_text(html.replace(slot, f'<meta name="yandex-maps-key" content="{key}">'))
 shutil.copytree(ROOT / "assets", out / "assets")
+(out / "privacy-policy").mkdir()
+shutil.copy2(ROOT / "privacy-policy" / "index.html", out / "privacy-policy" / "index.html")
 if (ROOT / "CNAME").is_file():
     shutil.copy2(ROOT / "CNAME", out / "CNAME")
