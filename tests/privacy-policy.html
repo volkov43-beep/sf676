@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<title>СФ676 — PRIVACY-01, браузерная проверка</title>
+<style>body{font:16px system-ui;margin:12px}nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}button,select{font:inherit;padding:8px}#stage{overflow:auto}iframe{display:block;border:0;height:850px;background:white}pre{white-space:pre-wrap;max-height:160px;overflow:auto}</style>
+<nav>
+ <label>Ширина <select id="width"><option>320</option><option selected>390</option><option>768</option><option>1024</option><option>1440</option></select></label>
+ <label>Текст <select id="zoom"><option>100</option><option>200</option></select></label>
+ <label>Маршрут <select id="prefix"><option value="">Корень</option><option value="sf676/">/sf676/</option></select></label>
+ <button id="show">Показать политику</button><button id="landing">Показать лендинг</button><button id="footer">Показать подвал</button>
+ <button id="run">Проверить PRIVACY-01</button>
+</nav>
+<pre id="result" role="status">Политика проверяется без JavaScript; текст увеличивается через корневой font-size.</pre>
+<div id="stage"><iframe id="page" title="Проверяемая страница СФ676"></iframe></div>
+<script>
+const frame=document.querySelector('#page'),output=document.querySelector('#result');let records=[];
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const record=(name,pass,data={})=>records.push({name,pass:!!pass,...data});
+const report=()=>output.textContent=JSON.stringify({count:records.length,passed:records.filter(r=>r.pass).length,failed:records.filter(r=>!r.pass)},null,2);
+const busy=value=>document.querySelectorAll('nav button,nav select').forEach(e=>e.disabled=value);
+const rect=e=>e.getBoundingClientRect();
+async function until(test,label){for(let i=0;i<160;i++){if(test())return;await wait(25)}throw Error(label)}
+async function navigate(action){await new Promise(resolve=>{frame.onload=resolve;action()});await frame.contentDocument.fonts.ready}
+async function load(width,zoom,prefix,policy=true){
+ frame.style.width=width+'px';
+ if(policy)frame.setAttribute('sandbox','allow-same-origin');else frame.removeAttribute('sandbox');
+ await new Promise(resolve=>{frame.onload=resolve;frame.src='../'+prefix+(policy?'privacy-policy/':'')});
+ const w=frame.contentWindow,d=w.document;d.documentElement.style.fontSize=zoom+'%';d.documentElement.style.scrollBehavior='auto';
+ await d.fonts.ready;await wait(80);return{w,d};
+}
+function bounds(w,d,key){
+ const visible=[...d.querySelectorAll('h1,h2,p,li,a,summary,img')].filter(e=>e.checkVisibility()&&!e.classList.contains('skip-link'));
+ record(key+'/no-overflow',d.documentElement.scrollWidth<=d.documentElement.clientWidth+1&&visible.every(e=>rect(e).left>=-1&&rect(e).right<=d.documentElement.clientWidth+1&&e.scrollWidth<=e.clientWidth+1));
+ const logo=d.querySelector('.policy-brand img'),name=d.querySelector('.policy-brand span');
+ record(key+'/header-no-overlap',rect(logo).right<=rect(name).left&&rect(logo).width===40&&logo.complete&&logo.naturalWidth>0);
+}
+async function policyCase(width,zoom,prefix){
+ const key=(prefix||'root')+width+'/'+zoom,{w,d}=await load(width,zoom,prefix);
+ record(key+'/http-200',w.performance.getEntriesByType('navigation')[0].responseStatus===200);
+ // The managed preview injects its live-reload script; the static test separately requires zero scripts in the artifact.
+ const applicationScripts=[...d.scripts].filter(s=>s.src||!s.textContent.includes('function refreshCSS()'));
+ record(key+'/document',d.querySelectorAll('h1').length===1&&d.querySelectorAll('h2').length===10&&d.querySelectorAll('[data-policy-block]').length===357&&!applicationScripts.length&&!d.querySelector('iframe')&&d.documentElement.lang==='ru');
+ record(key+'/styles',w.getComputedStyle(d.body).fontFamily.includes('Open Sans')&&w.getComputedStyle(d.body).backgroundColor==='rgb(255, 255, 255)'&&w.getComputedStyle(d.querySelector('h1')).fontFamily.includes('Panton'));
+ bounds(w,d,key);
+ const toc=d.querySelector('.policy-toc');toc.querySelector('summary').click();
+ record(key+'/native-toc',toc.open&&toc.querySelectorAll('a').length===10);
+ bounds(w,d,key+'/toc');
+ for(const link of toc.querySelectorAll('a')){
+  link.click();await wait(25);
+  const target=d.getElementById(link.hash.slice(1));
+  record(key+'/'+link.hash,w.location.hash===link.hash&&rect(target).top>=-1&&rect(target).top<w.innerHeight&&target.checkVisibility());
+ }
+ const back=d.querySelector('footer .policy-return');await navigate(()=>back.click());await until(()=>w.location.pathname==='/'+prefix,'return route');
+ record(key+'/return-without-history',!!w.document.querySelector('#specs')&&!w.SF676Requests);
+ const footer=w.document.querySelector('footer a[href="privacy-policy/"]');await navigate(()=>footer.click());
+ await until(()=>w.location.pathname==='/'+prefix+'privacy-policy/','footer route');
+ await until(()=>!!w.document.querySelector('#policy-title'),'policy after footer');
+ record(key+'/footer-navigation',w.document.querySelectorAll('h2').length===10);
+ const before=w.location.href;await navigate(()=>w.location.reload());
+ await until(()=>!!w.document.querySelector('#policy-title'),'policy reload');
+ record(key+'/direct-reload',w.location.href===before&&w.document.querySelectorAll('[data-policy-block]').length===357&&w.performance.getEntriesByType('navigation')[0].responseStatus===200);
+}
+async function formsCase(width,prefix){
+ const {w,d}=await load(width,100,prefix,false),key=(prefix||'root')+width+'/forms',errors=[],sinks=[];
+ w.addEventListener('error',e=>errors.push(e.message));
+ for(const name of ['fetch','XMLHttpRequest','WebSocket'])w[name]=()=>{sinks.push(name);throw Error('Unexpected transport')};
+ w.navigator.sendBeacon=()=>{sinks.push('beacon');return false};
+ w.Storage.prototype.setItem=()=>{sinks.push('storage');throw Error('Unexpected storage')};
+ const links=[...d.querySelectorAll('[data-request-form]')];
+ record(key+'/19-cta',links.length===19&&new Set(links.map(a=>a.dataset.sourceCta)).size===19);
+ for(const trigger of links){
+  if(trigger.hidden){d.getElementById('order').scrollIntoView();await until(()=>!trigger.hidden,'sticky CTA')}
+  trigger.focus();trigger.click();await wait(35);
+  const dialog=d.getElementById('request-dialog'),policy=dialog.querySelector('.request-policy'),consent=dialog.querySelector('.request-legal input');
+  d.querySelector('#request-contact').value='privacy-qa@example.com';
+  const before=JSON.stringify(w.SF676Requests.getDraft());
+  record(key+'/'+trigger.dataset.sourceCta+'/source',JSON.parse(before).formId===trigger.dataset.requestForm&&JSON.parse(before).sourceSection===trigger.dataset.sourceSection&&JSON.parse(before).sourceCta===trigger.dataset.sourceCta);
+  record(key+'/'+trigger.dataset.sourceCta+'/policy',policy.href===new URL('../'+prefix+'privacy-policy/',location.href).href&&policy.target==='_blank'&&policy.rel==='noopener'&&!policy.closest('label,fieldset')&&rect(policy).height>=44);
+  // Suppress only the popup in this matrix; real new-tab navigation is checked separately.
+  policy.addEventListener('click',e=>e.preventDefault(),{once:true});policy.click();
+  record(key+'/'+trigger.dataset.sourceCta+'/retained',dialog.open&&JSON.stringify(w.SF676Requests.getDraft())===before&&consent.disabled&&!consent.checked);
+  dialog.querySelector('.request-close').click();await wait(35);
+  record(key+'/'+trigger.dataset.sourceCta+'/close',!dialog.open&&w.SF676Requests.getDraft()===null&&d.activeElement===trigger);
+ }
+ record(key+'/no-side-effects',!errors.length&&!sinks.length,{errors,sinks});
+}
+async function run(){records=[];busy(true);try{
+ for(const prefix of ['', 'sf676/'])for(const width of [320,390,768,1024,1440])for(const zoom of [100,200]){
+  output.textContent='Политика '+(prefix||'root')+' '+width+'/'+zoom;await policyCase(width,zoom,prefix);
+ }
+ for(const prefix of ['', 'sf676/'])for(const width of [390,1440]){output.textContent='Формы '+(prefix||'root')+' '+width;await formsCase(width,prefix)}
+ }catch(e){record('exception',false,{error:String(e)})}finally{report();busy(false)}}
+async function show(policy=true,footer=false){busy(true);try{const {d}=await load(+document.querySelector('#width').value,+document.querySelector('#zoom').value,document.querySelector('#prefix').value,policy);if(footer)d.querySelector('footer').scrollIntoView({block:'end'})}finally{busy(false)}}
+document.querySelector('#show').onclick=()=>show();document.querySelector('#landing').onclick=()=>show(false);document.querySelector('#footer').onclick=()=>show(false,true);document.querySelector('#run').onclick=run;show();
+</script>
+</html>

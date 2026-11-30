@@ -17,7 +17,8 @@ const sectionButtons=[
  {section:'advantages',cta:'advantages-consult',form:'configuration_help',label:'Подобрать станок под мою задачу',centered:true},
  {section:'work-gallery',cta:'gallery-price',form:'price_quote',label:'Узнать цену СФ676'},
  {section:'faq',cta:'faq-consult',form:'configuration_help',label:'Обсудить задачу с технологом'},
- {section:'specs',cta:'specs-fit',form:'configuration_help',label:'Проверить станок под мою деталь'},
+ // DOCS-02 already moved this CTA into the documentation card and added an aria-hidden icon.
+ {section:'specs',cta:'specs-fit',form:'configuration_help',label:'Проверить станок под мою деталь',container:'#technical-documents .section-cta'},
  {section:'acceptance',cta:'acceptance-accuracy',form:'configuration_help',label:'Подобрать класс точности под мою задачу'},
  {section:'design',cta:'design-price',form:'price_quote',label:'Узнать цену в нужной комплектации'},
  {section:'delivery',cta:'delivery-quote',form:'price_quote',label:'Рассчитать доставку до моего цеха'},
@@ -127,7 +128,7 @@ async function matrix(){records=[];output.textContent='Проверка…';
    const matches=triggers.filter(link=>link.dataset.sourceCta===cta);
    const link=matches[0], wrap=d.getElementById(section).querySelector(':scope > .wrap:last-child');
    record(`${width}/${mode}/${cta}/contract`,matches.length===1 && link.parentElement===(container?d.querySelector('#'+section+' '+container):wrap.lastElementChild) &&
-     link.textContent===label && link.dataset.sourceSection===section && link.dataset.requestForm===form && !link.hasAttribute('data-payment-calculator'));
+     link.textContent.replace(/\s+/g,' ').trim()===label && link.dataset.sourceSection===section && link.dataset.requestForm===form && !link.hasAttribute('data-payment-calculator'));
    if(link){
      const box=link.getBoundingClientRect(), column=link.parentElement.getBoundingClientRect();
      record(`${width}/${mode}/${cta}/layout`,box.height>=48 && (centered?Math.abs(box.left+box.width/2-column.left-column.width/2)<=1:grouped||Math.abs(box.left-column.left)<=1) && box.left>=column.left-1 &&
@@ -335,7 +336,11 @@ function checkVisualStructure(w,d,id,prefix){
   dialog.getAttribute('aria-describedby').split(' ').includes(note.id) && send.getAttribute('aria-describedby')===note.id);
  record(prefix+'/inactive-consent',consent?.disabled && !consent.checked && !consent.required && !consent.name &&
   consent.labels[0].textContent==='Я согласен на обработку персональных данных' && !consent.closest('fieldset') && !consent.labels[0].querySelector('a') &&
-  consent.labels[0].nextElementSibling.matches('.request-actions'));
+  consent.labels[0].nextElementSibling.matches('a.request-policy') && consent.labels[0].nextElementSibling.nextElementSibling.matches('.request-actions'));
+ const policy=dialog.querySelector('.request-policy');
+ record(prefix+'/separate-policy-link',policy.getAttribute('href')==='privacy-policy/' && policy.target==='_blank' && policy.rel==='noopener' &&
+  !policy.closest('label,fieldset') && policy.textContent==='Политика обработки персональных данных' && policy.getBoundingClientRect().height>=44 &&
+  policy.scrollWidth<=policy.clientWidth+1);
  const controls=[...fields.querySelectorAll('input:not([type="checkbox"]),select,textarea')];
  const contact=d.getElementById('request-contact');
  record(prefix+'/labels-and-required',controls.filter(e=>e.required).map(e=>e.name).join(',')==='contact' &&
@@ -383,7 +388,7 @@ function checkValidationLayout(w,d,prefix){
  record(prefix+'/corrected-retained',dialog.open && before===JSON.stringify(w.SF676Requests.getDraft()) &&
   !contact.hasAttribute('aria-invalid') && !error.textContent && status.textContent==='Поля заполнены. Отправка пока не подключена');
  record(prefix+'/all-content-reachable',[d.getElementById('request-title'),d.getElementById('request-description'),
-  ...dialog.querySelectorAll('#request-fields > .request-field'),dialog.querySelector('.request-legal'),send,d.getElementById('request-send-note'),status]
+  ...dialog.querySelectorAll('#request-fields > .request-field'),dialog.querySelector('.request-legal'),dialog.querySelector('.request-policy'),send,d.getElementById('request-send-note'),status]
   .every(node=>insideWidth(node)&&reachable(node))&&geometry(w,d));
  const close=dialog.querySelector('.request-close').getBoundingClientRect(),box=dialog.getBoundingClientRect();
  record(prefix+'/close-stays-visible',close.top>=box.top&&close.bottom<=box.bottom&&close.width>=44&&close.height>=44);

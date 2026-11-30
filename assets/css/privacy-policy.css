@@ -1,0 +1,47 @@
+/* The same local fonts and color tokens as the SF676 landing page. */
+@font-face{font-family:"Open Sans";src:url("../fonts/open-sans-regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Open Sans";src:url("../fonts/open-sans-semibold.woff2") format("woff2");font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:"Panton";src:url("../fonts/panton-bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
+:root{--font-body:"Open Sans","Panton","Segoe UI",Arial,sans-serif;--font-heading:"Panton","Open Sans",Arial,sans-serif;--navy:#0F2440;--ink:#1B2430;--mute:#5A6779;--blue:#1D4F91;--surface:#F2F5F9;--line:#D5DCE6;--paper:#FFFFFF;--focus-light:#795F00;--ui-radius:4px}
+*{box-sizing:border-box}
+html{font-synthesis:none;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.7 var(--font-body);overflow-wrap:anywhere}
+a{color:var(--blue);text-decoration:underline;text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus-light);outline-offset:4px}
+h1,h2{font-family:var(--font-heading);font-weight:700;color:var(--navy);line-height:1.25}
+h1{font-size:clamp(1.75rem,3vw,2.5rem);margin:0 0 16px}
+h2{font-size:clamp(1.375rem,2vw,1.75rem);margin:0 0 24px;scroll-margin-top:24px}
+p{margin:0 0 1em}
+strong,.policy-number{font-weight:600}
+.policy-container{width:100%;max-width:928px;margin-inline:auto;padding-inline:24px}
+.policy-wide{max-width:1200px;margin-inline:auto;padding:16px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px}
+.policy-header{border-bottom:1px solid var(--line)}
+.policy-brand{display:flex;align-items:center;gap:12px;max-width:24rem;min-height:44px;color:var(--navy);text-decoration:none;font-size:1rem;font-weight:600;line-height:1.35}
+.policy-brand img{flex:none;width:40px;height:40px}
+.policy-return{display:inline-flex;align-items:center;min-height:44px;font-size:1rem;line-height:1.4}
+.policy-intro{padding-top:40px;margin-bottom:24px}
+.policy-date{margin:0;color:var(--mute)}
+.policy-toc{border:1px solid var(--line);border-radius:var(--ui-radius);background:var(--surface);margin-bottom:40px}
+.policy-toc summary{padding:12px 16px;min-height:48px;cursor:pointer;color:var(--navy);font-weight:600;line-height:1.45}
+.policy-toc nav{padding:0 16px 16px}
+.policy-toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px}
+.policy-toc a{display:block;padding-block:6px;line-height:1.45}
+.policy-document section{margin:0 0 48px}
+.policy-clauses{list-style:none;padding:0;margin:0}
+.policy-clauses > li{margin:0 0 1.25em}
+.policy-document ul{padding-inline-start:1.4em;margin:0 0 1em}
+.policy-document ul li{padding-inline-start:.15em;margin-bottom:.35em}
+.policy-document ul p{margin:0}
+.policy-footer{border-top:1px solid var(--line);padding-block:24px;color:var(--mute);font-size:.9375rem}
+.policy-footer p{margin-bottom:8px}
+.skip-link{position:absolute;top:8px;left:24px;padding:12px;background:var(--paper);z-index:1;clip-path:inset(100%)}
+.skip-link:focus{clip-path:none}
+@media(max-width:600px){
+ .policy-container,.policy-wide{padding-inline:20px}
+ .policy-wide{gap:8px}
+ .policy-intro{padding-top:28px}
+ .policy-toc{margin-bottom:32px}
+ .policy-toc ol{grid-template-columns:minmax(0,1fr)}
+ .policy-document section{margin-bottom:36px}
+}

@@ -31,7 +31,8 @@
 .request-choice{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 0;font-weight:400;cursor:pointer}
 .request-choice input,.request-legal input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue)}
 .request-choices .request-hint{margin:0 0 6px}
-.request-legal{display:flex;gap:10px;align-items:flex-start;margin:20px 0 16px;min-width:0;cursor:default}
+.request-legal{display:flex;gap:10px;align-items:flex-start;margin:20px 0 4px;min-width:0;cursor:default}
+.request-policy{display:block;min-height:44px;margin:0 0 12px;padding-block:8px;font-size:.875rem;line-height:1.4;text-underline-offset:.18em}
 .request-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .request-actions > p{grid-column:1/-1}
 .request-dialog .btn{font-family:inherit;min-height:48px;text-align:center;width:100%}

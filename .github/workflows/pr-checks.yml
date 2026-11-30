@@ -35,3 +35,4 @@ jobs:
           python3 scripts/build-pages.py "$site"
           grep -Fq '<meta name="yandex-maps-key" content="synthetic-ci-only">' "$site/index.html"
           diff -qr assets "$site/assets"
+          python3 tests/privacy-policy.py "$site"
