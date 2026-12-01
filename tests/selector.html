@@ -12,12 +12,31 @@ async function load(width=390,mode='normal'){
  w.__errors=[];w.__sinks=[];w.addEventListener('error',e=>w.__errors.push(e.message));w.addEventListener('unhandledrejection',e=>w.__errors.push(String(e.reason)));
  for(const key of ['fetch','XMLHttpRequest','WebSocket'])w[key]=function(){w.__sinks.push(key);throw Error('Unexpected transport')};w.navigator.sendBeacon=()=>{w.__sinks.push('beacon');return false};w.Storage.prototype.setItem=function(){w.__sinks.push('storage');throw Error('Unexpected storage')};
  d.documentElement.style.scrollBehavior='auto';if(mode==='zoom')d.documentElement.style.fontSize='200%';if(mode==='noforms')w.SF676Requests=undefined;
- await tick();return{w,d};
+ // Let the resized fixture lay out its header before the first interaction.
+ await d.fonts.ready;
+ await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+ return{w,d};
 }
 function click(d,action){d.querySelector('[data-selector-action="'+action+'"]').click()}
 function pick(w,d,id){const input=d.querySelector('#selector-'+id);if(!input)throw Error('Missing option '+id);input.checked=true;input.dispatchEvent(new w.Event('change',{bubbles:true}))}
 function enter(w,d,text){const input=d.querySelector('#selector-stage textarea');input.value=text;input.dispatchEvent(new w.Event('input',{bubbles:true}))}
 function shape(w,d,where){const box=d.querySelector(where),r=box.getBoundingClientRect();return d.documentElement.scrollWidth<=d.documentElement.clientWidth+1&&box.scrollWidth<=box.clientWidth+1&&Array.from(box.querySelectorAll('button,input,textarea,legend,dt,dd')).every(e=>{const b=e.getBoundingClientRect();return b.width===0||(b.left>=r.left-1&&b.right<=r.right+1)});}
+function checkModeCards(d,prefix,selected){
+ const group=d.querySelector('.selector-modes');
+ const labels={exact:'Я знаю нужную комплектацию',quiz:'Помогите определиться'};
+ record(prefix+'/two-mode-buttons',group.querySelectorAll('button').length===2);
+ for(const [mode,label] of Object.entries(labels)){
+  const card=group.querySelector('button[data-selector-mode="'+mode+'"]');
+  const name=prefix+'/card-'+mode;
+  record(name+'/control',!!card && card.type==='button' && card.tabIndex===0 && !card.disabled &&
+    !card.querySelector('a,button,input,select,textarea,[tabindex]') &&
+    card.getBoundingClientRect().height>=44 && card.innerText.includes(label));
+  record(name+'/pressed',card?.getAttribute('aria-pressed')===String(mode===selected));
+  const image=card?.querySelector('img');
+  record(name+'/illustration',!!image && image.getAttribute('alt')==='' &&
+    (image.getBoundingClientRect().width>0)===(selected===null));
+ }
+}
 function checkFocus(w,d,name){
  const heading=d.querySelector('#selector-stage [tabindex="-1"]');
  const marker=d.querySelector('.selector-progress')||heading;
@@ -32,7 +51,9 @@ async function next(w,d,name){
  checkFocus(w,d,name);
 }
 async function exact(w,d,prefix){
- d.querySelector('[data-selector-mode="exact"]').click();click(d,'next');record(prefix+'/required',!!d.querySelector('#selector-error').textContent&&d.querySelector('legend').textContent.includes('размер'));
+ d.querySelector('[data-selector-mode="exact"]').click();
+ checkModeCards(d,prefix,'exact');
+ click(d,'next');record(prefix+'/required',!!d.querySelector('#selector-error').textContent&&d.querySelector('legend').textContent.includes('размер'));
  const chosenLabels=[];
  for(const id of ['table-table_300x800','taper-taper_km4','dro-dro_optical','coordinates-coordinates_f2','screw-screw_ball']){
   const input=d.getElementById('selector-'+id);
@@ -76,7 +97,9 @@ function checkLocalSummary(w,d,prefix,draft){
   d.querySelector('.request-selection').textContent===summary);
 }
 async function quiz(w,d,prefix){
- d.querySelector('[data-selector-mode="quiz"]').click();pick(w,d,'operations-milling');pick(w,d,'operations-slotting');pick(w,d,'operations-consultation');record(prefix+'/consultation-exclusive',d.querySelectorAll('#selector-stage input:checked').length===1);pick(w,d,'operations-milling');pick(w,d,'operations-slotting');await next(w,d,prefix+'/operations');
+ d.querySelector('[data-selector-mode="quiz"]').click();
+ checkModeCards(d,prefix,'quiz');
+ pick(w,d,'operations-milling');pick(w,d,'operations-slotting');pick(w,d,'operations-consultation');record(prefix+'/consultation-exclusive',d.querySelectorAll('#selector-stage input:checked').length===1);pick(w,d,'operations-milling');pick(w,d,'operations-slotting');await next(w,d,prefix+'/operations');
  enter(w,d,'Тестовая деталь 100 × 50 мм');pick(w,d,'dimensions-unknown');await next(w,d,prefix+'/parts');pick(w,d,'tooling-tooling_40');await next(w,d,prefix+'/tooling');pick(w,d,'positioning-consultation');await next(w,d,prefix+'/positioning');pick(w,d,'extras-accessories');pick(w,d,'extras-timing');enter(w,d,'Тестовые технические условия');await next(w,d,prefix+'/extras');
  const r=w.SF676Selector.getResult();record(prefix+'/requirements-only',!r.selections&&r.requiresConsultation&&r.requirements.operations.length===2&&r.requirements.parts.description==='Тестовая деталь 100 × 50 мм');
  d.querySelector('[data-selector-action="request"]').click();await tick();record(prefix+'/modal-visible',d.querySelector('.request-selection').textContent.includes('Тестовая деталь')&&!d.querySelector('#request-task')&&shape(w,d,'dialog'));d.querySelector('#request-contact').value='qa@example.com';const draft=w.SF676Requests.getDraft();
@@ -93,6 +116,7 @@ async function run(){
    output.textContent='Проверка '+prefix;
    const {w,d}=await load(width,mode);
    record('init/'+prefix,!!w.SF676Selector&&!d.querySelector('#sf676-selector').hidden);
+   checkModeCards(d,prefix+'/start',null);
    const heading=d.querySelector('#config .section-heading'),cta=d.querySelector('#specs .section-cta');
    const gap=heading.getBoundingClientRect().top-cta.getBoundingClientRect().bottom;
    record(prefix+'/section-layout',gap>0&&shape(w,d,'#sf676-selector')&&shape(w,d,'#price'),{gap});

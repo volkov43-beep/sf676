@@ -320,8 +320,6 @@ body{overflow-wrap:anywhere}
 .config-columns h4{margin:0 0 var(--ui-space-1);font-size:1rem;color:var(--navy);line-height:1.4}
 .config-columns ul{padding-left:20px;margin:0;display:grid;gap:6px}
 .config-columns p,.config-columns li{font-size:var(--ui-body)}
-.config-note{margin:var(--ui-space-4) 0 var(--ui-space-3)}
-.config-accessories{margin:0 0 var(--ui-space-3)}
 /* Four groups retain all ten numbered stages and their original explanations. */
 .delivery-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-gap);margin:var(--ui-space-4) 0 var(--ui-space-5)}
 .delivery-steps{list-style:none;padding:0;margin:var(--ui-space-3) 0 0;display:grid;gap:var(--ui-space-3)}
@@ -990,13 +988,33 @@ body{overflow-wrap:anywhere}
       <h3 id="selector-title">Подберите комплектацию СФ676</h3>
       <p>Выберите параметры самостоятельно или расскажите о производственной задаче — поможем подготовить требования к станку.</p>
       <div class="selector-modes" role="group" aria-label="Способ подбора">
-        <button type="button" data-selector-mode="exact" aria-pressed="false"><b>Я знаю нужную комплектацию</b><span>Выберу стол, конус, УЦИ, координаты и винтовую передачу.</span></button>
-        <button type="button" data-selector-mode="quiz" aria-pressed="false"><b>Помогите определиться</b><span>Отвечу на вопросы о производственных задачах.</span></button>
+        <button type="button" data-selector-mode="exact" aria-pressed="false">
+          <span class="selector-mode-copy">
+            <b>Я знаю нужную комплектацию</b>
+            <span class="selector-mode-description">Выберу стол, конус, УЦИ, координаты и винтовую передачу.</span>
+            <span class="selector-mode-arrow" aria-hidden="true">→</span>
+          </span>
+          <img src="assets/images/config/sf676-config-exact-320.webp"
+               srcset="assets/images/config/sf676-config-exact-320.webp 320w, assets/images/config/sf676-config-exact-640.webp 640w"
+               sizes="(max-width: 600px) min(28vw, 144px), (max-width: 1200px) 16vw, 192px"
+               width="640" height="640" loading="lazy" decoding="async" alt="">
+        </button>
+        <button type="button" data-selector-mode="quiz" aria-pressed="false">
+          <span class="selector-mode-copy">
+            <b>Помогите определиться</b>
+            <span class="selector-mode-description">Отвечу на вопросы о производственных задачах.</span>
+            <span class="selector-mode-arrow" aria-hidden="true">→</span>
+          </span>
+          <img src="assets/images/config/sf676-config-quiz-320.webp"
+               srcset="assets/images/config/sf676-config-quiz-320.webp 320w, assets/images/config/sf676-config-quiz-640.webp 640w"
+               sizes="(max-width: 600px) min(28vw, 144px), (max-width: 1200px) 16vw, 192px"
+               width="640" height="640" loading="lazy" decoding="async" alt="">
+        </button>
       </div>
       <div id="selector-stage"></div>
     </div>
     <noscript><p>Изучите пять параметров ниже. Для консультации доступны телефон и электронная почта в <a href="#order">контактном разделе</a>.</p></noscript>
-    <details id="config-reference" class="config-reference">
+    <details id="config-reference" class="spec-group config-reference">
       <summary>Подробно о пяти параметрах комплектации</summary>
       <div class="config-reference-body">
     <p class="lead">Обозначение модификации СФ676 определяется выбранной комплектацией. Согласуйте пять параметров для спецификации к договору. Или оставьте это нашему технологу: подберём по вашей маршрутной карте.</p>
@@ -1039,9 +1057,29 @@ body{overflow-wrap:anywhere}
     </ol>
       </div>
     </details>
-    <p class="config-note">Комплектация определяется по техническому заданию заказчика. Состав оборудования и дополнительных принадлежностей фиксируется в коммерческом предложении и договоре. Монтаж и пусконаладка входят в стоимость станка; командировочные расходы специалистов, доставка, разгрузка и страхование оплачиваются отдельно. Условия сопутствующих услуг прописываются в договоре.</p>
-    <p class="mute config-accessories">Дополнительная оснастка: глобусный стол — установка детали в трёх плоскостях · универсальная делительная головка — шестерни, фланцы, деление на градусы · круглый поворотный стол · тиски до 125 мм · дополнительное освещение</p>
-    <a class="btn red" href="#order" data-request-form="configuration_help" data-source-section="config" data-source-cta="config-request">Подобрать комплектацию с технологом</a>
+    <div class="config-note">
+      <h3>Условия комплектации и поставки</h3>
+      <ul>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="assets/graphics/engineering.svg#document"></use></svg>Комплектация определяется по техническому заданию заказчика.</li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="assets/graphics/engineering.svg#registry"></use></svg>Состав оборудования и дополнительных принадлежностей фиксируется в коммерческом предложении и договоре.</li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="assets/graphics/engineering.svg#start"></use></svg>Монтаж и пусконаладка входят в стоимость станка.</li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="assets/graphics/engineering.svg#truck"></use></svg>Командировочные расходы специалистов, доставка, разгрузка и страхование оплачиваются отдельно. Условия сопутствующих услуг прописываются в договоре.</li>
+      </ul>
+    </div>
+    <div class="config-accessories">
+      <h3>Дополнительная оснастка</h3>
+      <ul>
+        <li>Глобусный стол — установка детали в трёх плоскостях</li>
+        <li>Универсальная делительная головка — шестерни, фланцы, деление на градусы</li>
+        <li>Круглый поворотный стол</li>
+        <li>Тиски до 125 мм</li>
+        <li>Дополнительное освещение</li>
+      </ul>
+    </div>
+    <a class="btn red config-consult" href="#order" data-request-form="configuration_help" data-source-section="config" data-source-cta="config-request">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 13v-2a8 8 0 0 1 16 0v5a4 4 0 0 1-4 4h-3"/><rect x="3" y="11" width="4" height="6" rx="1.5"/><rect x="17" y="11" width="4" height="6" rx="1.5"/></svg>
+      <span>Подобрать комплектацию с технологом</span>
+    </a>
   </div>
 </section>
 
