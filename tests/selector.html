@@ -37,6 +37,34 @@ function checkModeCards(d,prefix,selected){
     (image.getBoundingClientRect().width>0)===(selected===null));
  }
 }
+function checkProgress(w,d,name){
+ const legend=d.querySelector('#selector-stage legend');
+ if(!legend)return; // The result screen has no current question.
+ const mode=d.querySelector('[data-selector-mode][aria-pressed="true"]').dataset.selectorMode;
+ const questions=w.SF676SelectorModel.modes[mode];
+ const index=questions.findIndex(question=>legend.textContent.trim()===question.title);
+ const bar=d.querySelector('.selector-progress');
+ const meter=bar?.querySelector('progress');
+ const track=bar?.querySelector('.selector-segments');
+ const segments=Array.from(track?.children||[]);
+ record(name+'/progress',index>=0 && meter?.value===index+1 && meter.max===questions.length &&
+   !meter.closest('[hidden],[aria-hidden="true"]') && !!(meter.getAttribute('aria-label')||meter.labels.length) &&
+   bar.innerText.includes('Шаг '+(index+1)+' из '+questions.length));
+ record(name+'/segments',track?.getAttribute('aria-hidden')==='true' && segments.length===questions.length &&
+   segments.every((segment,i)=>segment.getBoundingClientRect().width>0 &&
+     segment.classList.contains('is-current')===(i===index) && segment.classList.contains('is-complete')===(i<index)) &&
+   !bar.querySelector('button,a,input,[tabindex],[role="button"],[data-selector-action]'));
+}
+function clickOptionCard(w,d,name,id,type){
+ const input=d.getElementById('selector-'+id);
+ const card=input.labels[0];
+ const style=()=>{const s=w.getComputedStyle(card);return [s.backgroundColor,s.borderColor,s.boxShadow].join('|')};
+ const initial=style();
+ card.click();
+ record(name+'/native-answer-card',input.type===type && input.checked && card.control===input &&
+   card.querySelectorAll('input,button,a').length===1 && input.getBoundingClientRect().width>0 &&
+   style()!==initial);
+}
 function checkFocus(w,d,name){
  const heading=d.querySelector('#selector-stage [tabindex="-1"]');
  const marker=d.querySelector('.selector-progress')||heading;
@@ -49,11 +77,14 @@ async function next(w,d,name){
  click(d,'next');await tick();
  record(name+'/layout',shape(w,d,'#sf676-selector'));
  checkFocus(w,d,name);
+ checkProgress(w,d,name);
 }
 async function exact(w,d,prefix){
  d.querySelector('[data-selector-mode="exact"]').click();
  checkModeCards(d,prefix,'exact');
+ checkProgress(w,d,prefix+'/start');
  click(d,'next');record(prefix+'/required',!!d.querySelector('#selector-error').textContent&&d.querySelector('legend').textContent.includes('размер'));
+ clickOptionCard(w,d,prefix,'table-table_300x800','radio');
  const chosenLabels=[];
  for(const id of ['table-table_300x800','taper-taper_km4','dro-dro_optical','coordinates-coordinates_f2','screw-screw_ball']){
   const input=d.getElementById('selector-'+id);
@@ -99,9 +130,21 @@ function checkLocalSummary(w,d,prefix,draft){
 async function quiz(w,d,prefix){
  d.querySelector('[data-selector-mode="quiz"]').click();
  checkModeCards(d,prefix,'quiz');
- pick(w,d,'operations-milling');pick(w,d,'operations-slotting');pick(w,d,'operations-consultation');record(prefix+'/consultation-exclusive',d.querySelectorAll('#selector-stage input:checked').length===1);pick(w,d,'operations-milling');pick(w,d,'operations-slotting');await next(w,d,prefix+'/operations');
- enter(w,d,'Тестовая деталь 100 × 50 мм');pick(w,d,'dimensions-unknown');await next(w,d,prefix+'/parts');pick(w,d,'tooling-tooling_40');await next(w,d,prefix+'/tooling');pick(w,d,'positioning-consultation');await next(w,d,prefix+'/positioning');pick(w,d,'extras-accessories');pick(w,d,'extras-timing');enter(w,d,'Тестовые технические условия');await next(w,d,prefix+'/extras');
+ checkProgress(w,d,prefix+'/start');
+ clickOptionCard(w,d,prefix,'operations-milling','checkbox');
+ pick(w,d,'operations-slotting');pick(w,d,'operations-consultation');record(prefix+'/consultation-exclusive',d.querySelectorAll('#selector-stage input:checked').length===1);pick(w,d,'operations-milling');pick(w,d,'operations-slotting');await next(w,d,prefix+'/operations');
+ enter(w,d,'Тестовая деталь 100 × 50 мм');pick(w,d,'dimensions-unknown');await next(w,d,prefix+'/parts');pick(w,d,'tooling-tooling_40');await next(w,d,prefix+'/tooling');pick(w,d,'positioning-consultation');await next(w,d,prefix+'/positioning');pick(w,d,'extras-accessories');pick(w,d,'extras-timing');
+ const comment='Ж'.repeat(1000);
+ const field=d.querySelector('#selector-stage textarea');
+ record(prefix+'/comment-limit',field.maxLength===1000);
+ for(const [kind,value] of [['too-long',comment+'Я'],['markup','<пример>']]){
+  enter(w,d,value);click(d,'next');
+  record(prefix+'/reject-'+kind,d.querySelector('#selector-stage textarea')===field && field.value===value &&
+    d.querySelector('fieldset[aria-invalid="true"]')!==null && !!d.querySelector('#selector-error').textContent);
+ }
+ enter(w,d,comment);await next(w,d,prefix+'/extras');
  const r=w.SF676Selector.getResult();record(prefix+'/requirements-only',!r.selections&&r.requiresConsultation&&r.requirements.operations.length===2&&r.requirements.parts.description==='Тестовая деталь 100 × 50 мм');
+ record(prefix+'/full-comment',r.requirements.extras.comment===comment && d.querySelector('.selector-summary').textContent.includes(comment));
  d.querySelector('[data-selector-action="request"]').click();await tick();record(prefix+'/modal-visible',d.querySelector('.request-selection').textContent.includes('Тестовая деталь')&&!d.querySelector('#request-task')&&shape(w,d,'dialog'));d.querySelector('#request-contact').value='qa@example.com';const draft=w.SF676Requests.getDraft();
  record(prefix+'/payload',draft.formId==='configuration_help'&&draft.sourceSection==='config'&&draft.sourceCta==='selector-quiz-result'&&JSON.stringify(draft.context.selector)===JSON.stringify(r));checkLocalSummary(w,d,prefix,draft);w.SF676Requests.close();
  click(d,'edit');click(d,'next');record(prefix+'/back-retains',d.querySelector('textarea').value==='Тестовая деталь 100 × 50 мм');enter(w,d,'Изменённое описание');click(d,'result');record(prefix+'/edited-summary',d.querySelector('.selector-summary').textContent.includes('Изменённое описание'));

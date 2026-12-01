@@ -9,7 +9,61 @@
   const announcement=document.createElement('p');announcement.className='sr-only';announcement.setAttribute('role','status');root.appendChild(announcement);
   function el(tag,css,text){const node=document.createElement(tag);if(css)node.className=css;if(text)node.textContent=text;return node}
   function button(label,action,css='btn out'){const b=el('button',css,label);b.type='button';b.dataset.selectorAction=action;return b}
-  function icon(id){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),u=document.createElementNS(ns,'use');s.setAttribute('class','ux-icon');s.setAttribute('viewBox','0 0 48 48');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');u.setAttribute('href','assets/graphics/engineering.svg#'+id);s.appendChild(u);return s}
+  function icon(id, viewBox='0 0 48 48', css='ux-icon'){
+    const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg'), use=document.createElementNS(ns,'use');
+    svg.setAttribute('class',css);
+    svg.setAttribute('viewBox',viewBox);
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('focusable','false');
+    use.setAttribute('href','assets/graphics/engineering.svg#'+id);
+    svg.appendChild(use);
+    return svg;
+  }
+  const parameterVisuals={
+    table:{photo:'sf676-work-area',alt:'Тиски с деталью закреплены на столе с продольными пазами.',caption:'Рабочий стол СФ676 в зоне обработки'},
+    taper:{symbol:'taper',caption:'Коническая посадка инструмента — условная схема'},
+    dro:{photo:'sf676-dro',alt:'На панели три строки показаний и клавиатура.',caption:'Пульт цифровой индикации СФ676'},
+    coordinates:{symbol:'axes',viewBox:'0 0 220 150',caption:'Направления осей X, Y и Z — условная схема'},
+    screw:{symbol:'screw',caption:'Винтовая передача — условная схема'}
+  };
+  function renderVisual(visual){
+    const figure=el('figure','selector-visual');
+    if(visual.photo){
+      const img=el('img'), base='assets/images/'+visual.photo;
+      img.width=960;
+      img.height=640;
+      img.alt=visual.alt;
+      img.loading='lazy';
+      img.decoding='async';
+      img.sizes='auto, (max-width: 700px) 100px, 288px';
+      img.srcset=base+'-480.webp 480w, '+base+'-960.webp 960w';
+      img.src=base+'-480.webp';
+      figure.appendChild(img);
+    }else{
+      figure.appendChild(icon(visual.symbol,visual.viewBox,'selector-diagram'));
+    }
+    figure.appendChild(el('figcaption','',visual.caption));
+    return figure;
+  }
+  function renderProgress(index,count){
+    const progress=el('div','selector-progress'), label='Шаг '+(index+1)+' из '+count;
+    const text=el('span','',label), meter=el('progress','sr-only');
+    text.setAttribute('aria-hidden','true');
+    meter.max=count;
+    meter.value=index+1;
+    meter.setAttribute('aria-label','Текущий шаг');
+    meter.setAttribute('aria-valuetext',label);
+    const segments=el('span','selector-segments');
+    segments.setAttribute('aria-hidden','true');
+    for(let i=0;i<count;i++){
+      const segment=el('span');
+      if(i<index)segment.className='is-complete';
+      if(i===index)segment.className='is-current';
+      segments.appendChild(segment);
+    }
+    progress.append(text,meter,segments);
+    return progress;
+  }
   function focusQuestion(heading){
     if(!heading)return;
     const header = document.querySelector('.sticky');
@@ -44,6 +98,7 @@
     const list=el('div','selector-options');
     for(const[id,label,hint]of current.options){
       const wrapper=el('label','selector-option'),input=el('input');input.type=current.type==='single'?'radio':'checkbox';input.name='selector-'+current.id;input.value=id;input.id='selector-'+current.id+'-'+id;wrapper.htmlFor=input.id;
+      if(id==='consultation')wrapper.classList.add('selector-option-consult');
       input.checked=Array.isArray(value)?value.includes(id):value===id;
       const text=el('span');text.appendChild(el('b','',label));if(hint)text.appendChild(el('small','',hint));wrapper.append(input,text);list.appendChild(wrapper);
     }
@@ -56,19 +111,28 @@
   }
   function renderStep(){
     const current=step(),state=states[mode],steps=model.modes[mode];
-    const progress=el('div','selector-progress'),meter=el('progress');meter.max=steps.length;meter.value=state.step+1;meter.setAttribute('aria-label','Текущий шаг');progress.append(el('span','',`Шаг ${state.step+1} из ${steps.length}`),meter);stage.appendChild(progress);
+    stage.appendChild(renderProgress(state.step,steps.length));
+    const unavailable=mode==='exact'&&current.id==='coordinates'&&state.answers.dro==='dro_none';
+    const visual=mode==='exact'&&!unavailable&&parameterVisuals[current.id];
+    const layout=el('div','selector-step-layout');
+    if(visual)layout.classList.add('has-visual');
     const group=el('fieldset','selector-question');group.setAttribute('aria-describedby','selector-hint selector-error');
-    const legend=el('legend');legend.tabIndex=-1;legend.append(icon(current.icon),document.createTextNode(current.title));group.appendChild(legend);
+    const legend=el('legend');legend.tabIndex=-1;
+    if(!visual)legend.appendChild(icon(current.icon));
+    legend.appendChild(document.createTextNode(current.title));group.appendChild(legend);
     const hint=el('p','selector-hint',current.hint);hint.id='selector-hint';group.appendChild(hint);
     const value=state.answers[current.id];
-    if(mode==='exact'&&current.id==='coordinates'&&state.answers.dro==='dro_none')group.appendChild(el('p','selector-unavailable','Не применяется: выбрано «Без УЦИ». Количество отображаемых координат относится к устройству цифровой индикации. Если измените вариант УЦИ, этот параметр потребуется выбрать заново.'));
+    if(unavailable)group.appendChild(el('p','selector-unavailable','Не применяется: выбрано «Без УЦИ». Количество отображаемых координат относится к устройству цифровой индикации. Если измените вариант УЦИ, этот параметр потребуется выбрать заново.'));
     else if(current.type==='single'||current.type==='multiple')renderOptions(current,value,group);
     else if(current.type==='parts'){
       renderText(current,value.description,group);
       const label=el('label','selector-unknown'),input=el('input');input.type='checkbox';input.id='selector-dimensions-unknown';input.checked=value.dimensionsUnknown;label.htmlFor=input.id;label.append(input,el('span','','Точные размеры пока неизвестны'));group.appendChild(label);
     }else{renderOptions(current,value.items,group);renderText(current,value.comment,group)}
     if(mode==='exact')group.appendChild(button('Подробнее об этом параметре','reference','selector-quiet'));
-    const error=el('p','selector-error');error.id='selector-error';error.setAttribute('role','alert');group.appendChild(error);stage.appendChild(group);
+    const error=el('p','selector-error');error.id='selector-error';error.setAttribute('role','alert');group.appendChild(error);
+    layout.appendChild(group);
+    if(visual)layout.appendChild(renderVisual(visual));
+    stage.appendChild(layout);
     const actions=el('div','selector-actions'),back=button('Назад','back');back.disabled=state.step===0;
     actions.append(back,button(state.step===steps.length-1?'Посмотреть результат':'Продолжить','next','btn red'));
     if(model.getResult(mode,state.answers)&&state.step!==steps.length-1)actions.appendChild(button('К результату','result','selector-quiet'));
@@ -77,12 +141,14 @@
   function renderResult(){
     const result=model.getResult(mode,states[mode].answers),summary=model.summarize(result);
     if(!summary){states[mode].result=false;states[mode].step=model.modes[mode].findIndex((_,i)=>!model.stepValid(mode,states[mode].answers,i));renderStep();return}
-    const heading=el('h3','selector-result-title',summary.title);heading.tabIndex=-1;stage.appendChild(heading);
-    const dl=el('dl','selector-summary');for(const row of summary.rows){const item=el('div');item.append(el('dt','',row.label),el('dd','',row.value));dl.appendChild(item)}stage.append(dl,el('p','selector-notice',summary.notice));
+    const panel=el('div','selector-result');
+    const heading=el('h3','selector-result-title',summary.title);heading.tabIndex=-1;panel.appendChild(heading);
+    const dl=el('dl','selector-summary');for(const row of summary.rows){const item=el('div');item.append(el('dt','',row.label),el('dd','',row.value));dl.appendChild(item)}panel.append(dl,el('p','selector-notice',summary.notice));
     const actions=el('div','selector-actions selector-result-actions'),request=el('a','btn red',mode==='exact'?'Получить КП по выбранной комплектации':'Передать требования технологу');request.href='#order';request.dataset.selectorAction='request';
     if(window.SF676Requests){request.setAttribute('aria-haspopup','dialog');request.setAttribute('aria-controls','request-dialog')}
-    actions.append(request,button(mode==='exact'?'Изменить параметры':'Изменить ответы','edit'),button('Начать заново','reset','selector-quiet'));stage.appendChild(actions);
-    stage.appendChild(el('p','selector-text-note','Отправка заявки пока не подключена. Сводку можно обсудить с отделом продаж по телефону или e-mail.'));
+    actions.append(request,button(mode==='exact'?'Изменить параметры':'Изменить ответы','edit'),button('Начать заново','reset','selector-quiet'));panel.appendChild(actions);
+    panel.appendChild(el('p','selector-text-note','Отправка заявки пока не подключена. Сводку можно обсудить с отделом продаж по телефону или e-mail.'));
+    stage.appendChild(panel);
   }
   function render(){
     root.classList.toggle('selector-started',!!mode);
