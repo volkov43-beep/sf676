@@ -83,4 +83,51 @@
       <path d="M2 3h9v20H2zM5 7v12m3-12v12m5-3 5-7h8l-5 7zm0 0v4h8l5-7V9m-5 7v4"/>
     </g>
   </symbol>
+  <!-- Accessory illustrations. The coloured detail identifies the moving or working part. -->
+  <symbol id="accessory-globe-table" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 35h23l5 4v3H8v-4zM8 38h25l5-1"/>
+      <path d="M15 35v-5m16 5 2-14.5M16 30a10 10 0 0 0 15-8.5"/>
+      <path d="m4 20 27-14 12 5-28 15zM4 20v4l11 6 28-15v-4M15 26v4"/>
+      <path d="m9.5 22.5 27-14M20 29a6.5 6.5 0 0 0 7-4"/>
+      <path d="M20 32.5a10 10 0 0 0 10-8" stroke="var(--red,#C9281D)"/>
+    </g>
+  </symbol>
+  <symbol id="accessory-dividing-head" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 37h28l4 4H5zM9 37l1-8m15 8 5-8"/>
+      <path d="M8 20v-4a7 7 0 0 1 7-7h7l7 5v11l-4 6h-6M29 16h5v8h-5"/>
+      <path d="M34 13h6v14h-6zM40 15h3v3h-3m0 4h3v3h-3"/>
+      <circle cx="14" cy="26" r="8"/>
+      <path d="M10 23h.1m4-2h.1m-5 6h.1m7-4h.1"/>
+      <path d="m14 26 3 4h6" stroke="var(--red,#C9281D)"/>
+    </g>
+  </symbol>
+  <symbol id="accessory-rotary-table" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m7 27-3 4v5l7 3h25l7-4v-4l-4-3M4 31l7 4h25l7-4"/>
+      <path d="M7 19v6c0 4.5 7.6 8 17 8s17-3.5 17-8v-6"/>
+      <ellipse cx="24" cy="19" rx="17" ry="8"/>
+      <ellipse cx="24" cy="19" rx="3.3" ry="1.7"/>
+      <path d="m10.5 14.5 8.3 2.7m10.4 3.6 8.3 2.7m-24 2 6.4-3.4m8.2-6.3 6.4-3.4"/>
+      <path d="M23 26.9v3.2m4-3.4v2" stroke="var(--red,#C9281D)"/>
+    </g>
+  </symbol>
+  <symbol id="accessory-vise" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 31h27l5-3v5l-5 4H5zM32 31v6"/>
+      <path d="M5 31V17h8v10h9V17h8v14M5 17l6-5h8l-6 5m6-5v10l-6 5m9-10 6-5h8l-6 5m6-5v12l-6 5"/>
+      <path d="m32 25 3-2 5 2v4l-4 1-4-2z"/>
+      <path d="m41 21-2 13" stroke="var(--red,#C9281D)"/>
+    </g>
+  </symbol>
+  <symbol id="accessory-task-light" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 38h13l2 4H4zM10 37l-3-16m6 16-3-16M11 16l12-9m-10 12 12-9"/>
+      <circle cx="9" cy="18" r="3.2"/>
+      <circle cx="26" cy="7.5" r="2.8"/>
+      <path d="m28.5 9 4 5m-3 2-4-6M26 19l7-6 6 3 2 4-14 8-2-3z"/>
+      <path d="m29 33 1 3m4-6 3 4m2-7 4 2" stroke="var(--red,#C9281D)"/>
+    </g>
+  </symbol>
 </svg>
