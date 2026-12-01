@@ -139,9 +139,42 @@
 .config-note ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-space-2) var(--ui-space-4)}
 .config-note li{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start;gap:12px;font-size:1rem;line-height:1.5}
 .config-note svg{width:28px;height:28px;color:var(--red)}
-.config-accessories{margin:var(--ui-space-4) 0 var(--ui-space-3)}
-.config-accessories ul{display:flex;flex-wrap:wrap;gap:var(--ui-space-1)}
-.config-accessories li{max-width:100%;padding:6px 12px;background:var(--surface);color:var(--ink);border-radius:var(--ui-radius);font-size:var(--ui-small);line-height:1.5}
+.config-accessories{
+ --accessory-icon:36px;
+ margin:var(--ui-space-4) 0 var(--ui-space-3);
+ background:var(--paper);
+}
+.config-accessories ul{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:0 var(--ui-space-4);
+}
+.config-accessories li{
+ display:grid;
+ grid-template-columns:var(--accessory-icon) minmax(0,1fr);
+ align-items:center;
+ gap:12px;
+ color:var(--navy);
+ overflow-wrap:anywhere;
+}
+.config-accessories li:nth-child(-n+2){align-items:start;align-content:start}
+.config-accessories svg{display:block;width:var(--accessory-icon);height:var(--accessory-icon)}
+.config-accessories b{font:600 1.125rem/1.3 var(--font-heading)}
+.config-accessories small{display:block;margin-top:4px;color:var(--mute);font-size:1rem;line-height:1.45}
+@media(max-width:600px){
+ .config-accessories li + li{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+}
+@media(min-width:601px){
+ .config-accessories{--accessory-icon:42px}
+ .config-accessories ul{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--ui-space-2)}
+ .config-accessories ul::before{content:"";grid-column:1/-1;grid-row:2;border-top:1px solid var(--line)}
+}
+@media(min-width:1024px){
+ .config-accessories{--accessory-icon:48px}
+ .config-accessories ul{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .config-accessories li{grid-column:span 2;gap:var(--ui-space-2)}
+ .config-accessories li:nth-child(-n+2){grid-column:span 3}
+}
 .config-consult{display:inline-flex;align-items:center;justify-content:center;gap:var(--ui-space-1)}
 .config-consult svg{flex:none}
 .config-consult span{min-width:0}
