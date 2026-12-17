@@ -175,7 +175,7 @@
  .config-accessories li{grid-column:span 2;gap:var(--ui-space-2)}
  .config-accessories li:nth-child(-n+2){grid-column:span 3}
 }
-.config-consult{display:inline-flex;align-items:center;justify-content:center;gap:var(--ui-space-1)}
+.config-consult{display:flex;width:fit-content;margin-inline:auto;align-items:center;justify-content:center;gap:var(--ui-space-1)}
 .config-consult svg{flex:none}
 .config-consult span{min-width:0}
 .request-selection{border:1px solid var(--line);padding:16px;border-radius:4px;background:var(--surface);min-width:0}
